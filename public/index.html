@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="براعة Mock Pay — لوحة محاولات مدفوعات عربية للاختبار: مدى، Apple Pay، Moyasar، HyperPay، Tap.">
+<title>براعة Mock Pay — لوحة المحاولات</title>
+<style>
+  :root {
+    --navy-950: #071426;
+    --navy-900: #0a1e35;
+    --navy-800: #0f2a44;
+    --navy-700: #17384f;
+    --navy-600: #1f4a68;
+    --line: #234a66;
+    --ink: #eef6fb;
+    --muted: #9fc3d4;
+    --faint: #6f93a8;
+    --teal: #14b8a6;
+    --teal-bright: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, .12);
+    --red: #f87171;
+    --red-bg: rgba(248, 113, 113, .12);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, .12);
+    --green: #4ade80;
+    --green-bg: rgba(74, 222, 128, .12);
+    --blue: #93c5fd;
+    --blue-bg: rgba(147, 197, 253, .12);
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", Arial, sans-serif;
+    background:
+      radial-gradient(900px 400px at 85% -10%, rgba(20, 184, 166, .18), transparent 60%),
+      radial-gradient(700px 380px at 0% 0%, rgba(31, 74, 104, .55), transparent 60%),
+      var(--navy-950);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  a { color: var(--teal-bright); }
+
+  /* ===== الترويسة ===== */
+  header { border-bottom: 1px solid var(--line); background: rgba(10, 30, 53, .75); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 10; }
+  .header-inner { max-width: 1120px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 14px; background: linear-gradient(135deg, var(--teal), #0d9488); display: grid; place-items: center; box-shadow: var(--shadow); }
+  .logo svg { width: 30px; height: 30px; }
+  .brand h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+  .brand h1 span { color: var(--teal-bright); }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+  .health { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; background: var(--navy-800); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13px; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(74, 222, 128, .18); }
+  .dot.down { background: var(--red); box-shadow: 0 0 0 4px rgba(248, 113, 113, .18); }
+  .health b { color: var(--ink); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+
+  /* ===== بطاقات الإحصائيات ===== */
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: linear-gradient(180deg, var(--navy-800), var(--navy-900)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .stat .label { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .stat .value { font-size: 30px; font-weight: 800; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stat .sub { color: var(--faint); font-size: 12.5px; margin-top: 2px; }
+  .stat.teal .value { color: var(--teal-bright); }
+  .stat.green .value { color: var(--green); }
+  .stat.red .value { color: var(--red); }
+  .stat.amber .value { color: var(--amber); }
+  .stat.blue .value { color: var(--blue); }
+
+  /* ===== الأقسام ===== */
+  section { background: linear-gradient(180deg, var(--navy-800), var(--navy-900)); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+  .section-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .section-head h2 { margin: 0; font-size: 17px; }
+  .section-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; flex-basis: 100%; }
+  .section-head .spacer { flex: 1; }
+  .section-body { padding: 18px 20px; }
+
+  /* ===== نموذج دفعة تجريبية ===== */
+  .try-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .field label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .field select, .field input { width: 100%; font: inherit; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--navy-950); color: var(--ink); }
+  .field select:focus, .field input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .btn { font: inherit; font-weight: 700; padding: 11px 20px; border-radius: 10px; border: none; cursor: pointer; background: linear-gradient(135deg, var(--teal-bright), var(--teal)); color: #04211d; box-shadow: 0 6px 18px rgba(20, 184, 166, .35); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: var(--navy-700); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .try-actions { display: flex; gap: 10px; align-items: flex-end; }
+  .hint { color: var(--faint); font-size: 12.5px; margin: 12px 0 0; }
+  .hint code, td code { background: var(--navy-950); border: 1px solid var(--line); padding: 2px 7px; border-radius: 6px; direction: ltr; display: inline-block; font-size: 12.5px; }
+
+  /* ===== الفلاتر ===== */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .filters select, .filters input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--navy-950); color: var(--ink); }
+  .filters input { flex: 1; min-width: 170px; }
+  .filters input::placeholder { color: var(--faint); }
+  .toggle { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; cursor: pointer; user-select: none; }
+  .toggle input { accent-color: var(--teal); width: 16px; height: 16px; }
+
+  /* ===== الجدول ===== */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--line); font-size: 14px; white-space: nowrap; }
+  th { color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .2px; background: rgba(7, 20, 38, .5); }
+  tbody tr:hover { background: rgba(45, 212, 191, .05); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+  td.time { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.authorized, .badge.captured { background: var(--green-bg); color: var(--green); }
+  .badge.failed { background: var(--red-bg); color: var(--red); }
+  .badge.pending { background: var(--amber-bg); color: var(--amber); }
+  .badge.refunded { background: var(--blue-bg); color: var(--blue); }
+  .gw { display: inline-flex; align-items: center; gap: 7px; }
+  .gw i { width: 9px; height: 9px; border-radius: 50%; background: var(--teal-bright); display: inline-block; }
+  .empty { text-align: center; color: var(--muted); padding: 34px 16px; }
+  .empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+
+  /* ===== Webhooks ===== */
+  .wh-list { list-style: none; margin: 0; padding: 0; }
+  .wh-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+  .wh-list li:last-child { border-bottom: none; }
+  .wh-event { background: var(--teal-soft); color: var(--teal-bright); border-radius: 8px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; direction: ltr; }
+  .wh-meta { color: var(--muted); font-size: 13px; }
+  .wh-sig { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--faint); direction: ltr; word-break: break-all; }
+
+  /* ===== تنبيه ===== */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--navy-700); border: 1px solid var(--teal); color: var(--ink); border-radius: 12px; padding: 12px 18px; font-size: 14px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 50; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: var(--red); }
+
+  footer { text-align: center; color: var(--faint); font-size: 13px; padding: 0 16px 28px; line-height: 1.9; }
+  footer b { color: var(--muted); }
+
+  /* ===== التجاوب ===== */
+  @media (max-width: 960px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .try-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .header-inner { padding: 14px 16px; }
+    .brand h1 { font-size: 19px; }
+    .brand p { font-size: 12.5px; }
+    .health { margin-inline-start: 0; width: 100%; justify-content: center; }
+    main { padding: 16px 12px 36px; }
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat .value { font-size: 24px; }
+    .try-grid { grid-template-columns: 1fr; }
+    .try-actions { flex-direction: column; align-items: stretch; }
+    .try-actions .btn { width: 100%; }
+    .section-body, .section-head { padding-inline: 14px; }
+    .filters { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#04211d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+    </div>
+    <div class="brand">
+      <h1>براعة <span>Mock Pay</span> — لوحة المحاولات</h1>
+      <p>محاكي مدفوعات عربية للاختبار: مدى • Apple Pay • Moyasar • HyperPay • Tap — بلا أموال حقيقية</p>
+    </div>
+    <div class="health" id="health"><span class="dot" id="healthDot"></span><span id="healthText">جارٍ فحص الخادم…</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- الإحصائيات -->
+  <div class="stats" id="stats" aria-live="polite">
+    <div class="stat teal"><span class="label">كل المحاولات</span><div class="value" id="stTotal">—</div><div class="sub" id="stTotalSub">—</div></div>
+    <div class="stat green"><span class="label">ناجحة / محصّلة</span><div class="value" id="stOk">—</div><div class="sub" id="stOkRate">—</div></div>
+    <div class="stat red"><span class="label">فاشلة</span><div class="value" id="stBad">—</div><div class="sub" id="stBadTop">—</div></div>
+    <div class="stat amber"><span class="label">معلّقة (3DS)</span><div class="value" id="stPend">—</div><div class="sub">بانتظار إتمام 3DS</div></div>
+    <div class="stat blue"><span class="label">مسترجعة</span><div class="value" id="stRef">—</div><div class="sub">refunded</div></div>
+    <div class="stat"><span class="label">إجمالي المبالغ (ر.س)</span><div class="value" id="stVol">—</div><div class="sub">مجموع محاولات SAR فقط</div></div>
+  </div>
+
+  <!-- دفعة تجريبية -->
+  <section aria-labelledby="tryTitle">
+    <div class="section-head"><h2 id="tryTitle">جرّب دفعة الآن</h2><p>أنشئ دفعة اختبار من اللوحة مباشرة — ستظهر في الجدول أدناه فورًا.</p></div>
+    <div class="section-body">
+      <div class="try-grid">
+        <div class="field"><label for="fGateway">البوابة</label>
+          <select id="fGateway"><option value="mada">مدى</option><option value="apple_pay">Apple Pay</option><option value="moyasar">Moyasar</option><option value="hyperpay">HyperPay</option><option value="tap">Tap</option></select>
+        </div>
+        <div class="field"><label for="fAmount">المبلغ</label><input id="fAmount" type="number" min="1" step="0.01" value="99"></div>
+        <div class="field"><label for="fCurrency">العملة</label>
+          <select id="fCurrency"><option value="SAR">SAR — ريال سعودي</option><option value="EGP">EGP — جنيه مصري</option></select>
+        </div>
+        <div class="field"><label for="fCard">بطاقة الاختبار</label>
+          <select id="fCard">
+            <option value="4242424242424242">4242… — نجاح</option>
+            <option value="4000000000000002">0002… — مرفوضة</option>
+            <option value="4000000000009995">9995… — رصيد غير كافٍ</option>
+            <option value="4000000000000069">0069… — منتهية</option>
+            <option value="4000000000000000">0000… — غير صالحة</option>
+            <option value="4000000000009999">9999… — مهلة</option>
+            <option value="4000000000003220">3220… — تتطلب 3DS</option>
+          </select>
+        </div>
+      </div>
+      <div class="try-actions" style="margin-top:14px">
+        <button class="btn" id="tryPay">ادفع الآن ←</button>
+        <button class="btn ghost" id="tryPayCapture">ادفع وحصّل فورًا</button>
+      </div>
+      <p class="hint">أو من الطرفية: <code>curl -X POST localhost:3000/pay -H 'Content-Type: application/json' -d '{"gateway":"mada","amount":99,"currency":"SAR","card_number":"4242424242424242"}'</code></p>
+      <p class="hint" id="tryResult" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- المحاولات -->
+  <section aria-labelledby="attTitle">
+    <div class="section-head">
+      <h2 id="attTitle">سجل المحاولات</h2>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="refreshBtn">تحديث ↻</button>
+    </div>
+    <div class="filters">
+      <select id="fGatewayFilter" aria-label="فلترة حسب البوابة">
+        <option value="">كل البوابات</option>
+        <option value="mada">مدى</option>
+        <option value="apple_pay">Apple Pay</option>
+        <option value="moyasar">Moyasar</option>
+        <option value="hyperpay">HyperPay</option>
+        <option value="tap">Tap</option>
+      </select>
+      <select id="fStatusFilter" aria-label="فلترة حسب الحالة">
+        <option value="">كل الحالات</option>
+        <option value="authorized">authorized — مصرّح</option>
+        <option value="captured">captured — محصّل</option>
+        <option value="failed">failed — فاشل</option>
+        <option value="pending">pending — معلّق 3DS</option>
+        <option value="refunded">refunded — مسترجع</option>
+      </select>
+      <input id="fSearch" type="search" placeholder="ابحث برقم الدفعة… مثال: BMP-000001" aria-label="بحث برقم الدفعة">
+      <label class="toggle"><input type="checkbox" id="autoRefresh" checked> تحديث تلقائي كل 5 ثوانٍ</label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الدفعة</th><th>البوابة</th><th>المبلغ</th><th>البطاقة</th><th>الحالة</th><th>سبب الفشل</th><th>المدة</th><th>الوقت</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="8" class="empty"><b>جارٍ التحميل…</b>نقرأ سجل المحاولات من الخادم</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Webhooks -->
+  <section aria-labelledby="whTitle">
+    <div class="section-head"><h2 id="whTitle">أحدث Webhooks (صندوق الصادر — محاكاة)</h2><p>أحداث موقّعة HMAC-SHA256 — لم يُرسل أي طلب شبكة فعلي. تحقق من التوقيع عبر <code>GET /webhooks</code>.</p></div>
+    <div class="section-body"><ul class="wh-list" id="whList"><li class="empty">جارٍ التحميل…</li></ul></div>
+  </section>
+</main>
+
+<footer>
+  <b>براعة (Baraa) © 2026</b> — مشروع مفتوح المصدر، ترخيص MIT — للاختبار فقط، لا يعالج أموالًا حقيقية.<br>
+  الخادم: <code>node server.js</code> • الصحة: <code>/health</code> • المحاولات: <code>/attempts</code> • الـ Webhooks: <code>/webhooks</code>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+var gatewayLabels = { mada: 'مدى', apple_pay: 'Apple Pay', moyasar: 'Moyasar', hyperpay: 'HyperPay', tap: 'Tap' };
+var statusLabels = { authorized: 'authorized', captured: 'captured', failed: 'failed', pending: 'pending', refunded: 'refunded' };
+var failureLabels = { card_declined: 'البطاقة مرفوضة', insufficient_funds: 'رصيد غير كافٍ', invalid_card: 'بطاقة غير صالحة', expired: 'بطاقة منتهية', timeout: 'انتهت المهلة' };
+
+var $ = function (id) { return document.getElementById(id); };
+var toastTimer = null;
+function toast(msg, isError) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3500);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmtTime(iso) {
+  try { return new Date(iso).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' }); }
+  catch (e) { return iso || '—'; }
+}
+function fmtNum(n) {
+  return Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+}
+
+async function loadHealth() {
+  try {
+    var res = await fetch('/health');
+    var data = await res.json();
+    $('healthDot').classList.remove('down');
+    $('healthText').innerHTML = '<b>الخادم يعمل</b> • v' + esc(data.version || '') + ' • ' + esc(String(data.payments_count || 0)) + ' دفعة';
+  } catch (e) {
+    $('healthDot').classList.add('down');
+    $('healthText').innerHTML = '<b>الخادم متوقف</b> — تأكد من تشغيل node server.js';
+  }
+}
+
+async function loadAttempts() {
+  var g = $('fGatewayFilter').value;
+  var s = $('fStatusFilter').value;
+  var q = new URLSearchParams({ limit: '200' });
+  if (g) q.set('gateway', g);
+  if (s) q.set('status', s);
+  try {
+    var res = await fetch('/attempts?' + q.toString());
+    var data = await res.json();
+    var list = data.attempts || [];
+    var search = $('fSearch').value.trim().toLowerCase();
+    if (search) list = list.filter(function (a) { return (a.payment_id || '').toLowerCase().indexOf(search) !== -1; });
+
+    var ok = list.filter(function (a) { return a.status === 'authorized' || a.status === 'captured'; }).length;
+    var bad = list.filter(function (a) { return a.status === 'failed'; }).length;
+    var pend = list.filter(function (a) { return a.status === 'pending'; }).length;
+    var ref = list.filter(function (a) { return a.status === 'refunded'; }).length;
+    var vol = list.filter(function (a) { return a.currency === 'SAR'; })
+      .reduce(function (sum, a) { return sum + Number(a.amount || 0); }, 0);
+    var topFail = {};
+    list.filter(function (a) { return a.failure_reason; }).forEach(function (a) { topFail[a.failure_reason] = (topFail[a.failure_reason] || 0) + 1; });
+    var topFailName = Object.keys(topFail).sort(function (x, y) { return topFail[y] - topFail[x]; })[0];
+
+    $('stTotal').textContent = fmtNum(data.total);
+    $('stTotalSub').textContent = list.length + ' معروضة بعد الفلترة';
+    $('stOk').textContent = fmtNum(ok);
+    $('stOkRate').textContent = data.total ? 'نسبة النجاح ' + Math.round((ok / data.total) * 100) + '٪' : '—';
+    $('stBad').textContent = fmtNum(bad);
+    $('stBadTop').textContent = topFailName ? 'الأكثر تكرارًا: ' + (failureLabels[topFailName] || topFailName) : 'لا فشل مسجّل';
+    $('stPend').textContent = fmtNum(pend);
+    $('stRef').textContent = fmtNum(ref);
+    $('stVol').textContent = fmtNum(vol);
+
+    var rows = $('rows');
+    if (!list.length) {
+      rows.innerHTML = '<tr><td colspan="8" class="empty"><b>لا توجد محاولات مطابقة</b>جرّب دفعة من النموذج أعلاه أو غيّر الفلاتر</td></tr>';
+      return;
+    }
+    rows.innerHTML = list.map(function (a) {
+      return '<tr>'
+        + '<td><code>' + esc(a.payment_id) + '</code></td>'
+        + '<td><span class="gw"><i></i>' + esc(gatewayLabels[a.gateway] || a.gateway) + '</span></td>'
+        + '<td class="amount">' + fmtNum(a.amount) + ' ' + esc(a.currency) + '</td>'
+        + '<td>' + (a.card_last4 ? '•••• ' + esc(a.card_last4) : '—') + '</td>'
+        + '<td><span class="badge ' + esc(a.status) + '">' + esc(statusLabels[a.status] || a.status) + '</span></td>'
+        + '<td>' + (a.failure_reason ? esc(failureLabels[a.failure_reason] || a.failure_reason) : '—') + '</td>'
+        + '<td>' + esc(String(a.duration_ms == null ? '—' : a.duration_ms + 'ms')) + '</td>'
+        + '<td class="time">' + esc(fmtTime(a.created_at)) + '</td>'
+        + '</tr>';
+    }).join('');
+  } catch (e) {
+    $('rows').innerHTML = '<tr><td colspan="8" class="empty"><b>تعذّر تحميل المحاولات</b>تأكد أن الخادم يعمل ثم حدّث الصفحة</td></tr>';
+  }
+}
+
+async function loadWebhooks() {
+  try {
+    var res = await fetch('/webhooks');
+    var data = await res.json();
+    var list = (data.webhooks || []).slice(0, 5);
+    var ul = $('whList');
+    if (!list.length) {
+      ul.innerHTML = '<li class="empty">لا Webhooks بعد — أنشئ دفعة وسيظهر حدثها هنا موقّعًا</li>';
+      return;
+    }
+    ul.innerHTML = list.map(function (w) {
+      return '<li><span class="wh-event">' + esc(w.event) + '</span>'
+        + '<span><code>' + esc(w.payment_id) + '</code> <span class="wh-meta">• ' + esc(fmtTime(w.created_at)) + ' • ' + esc(w.status || '') + '</span></span>'
+        + '<span class="wh-sig">sig: ' + esc((w.signature || '').slice(0, 24)) + '…</span></li>';
+    }).join('');
+  } catch (e) {
+    $('whList').innerHTML = '<li class="empty">تعذّر تحميل الـ Webhooks</li>';
+  }
+}
+
+function refreshAll() { loadHealth(); loadAttempts(); loadWebhooks(); }
+
+async function tryPay(captureImmediately) {
+  var btn = captureImmediately ? $('tryPayCapture') : $('tryPay');
+  btn.disabled = true;
+  try {
+    var amount = parseFloat($('fAmount').value);
+    if (!amount || amount <= 0) { toast('أدخل مبلغًا أكبر من صفر', true); return; }
+    var res = await fetch('/pay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        gateway: $('fGateway').value,
+        amount: amount,
+        currency: $('fCurrency').value,
+        card_number: $('fCard').value,
+        capture_immediately: !!captureImmediately
+      })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    var p = data.payment || {};
+    if (p.id) {
+      $('tryResult').textContent = 'النتيجة: ' + p.id + ' — ' + p.status + (p.failure_reason ? ' (' + (failureLabels[p.failure_reason] || p.failure_reason) + ')' : '');
+      toast(p.status === 'failed' ? 'فشلت الدفعة ' + p.id + ': ' + (failureLabels[p.failure_reason] || p.failure_reason) : 'تم إنشاء الدفعة ' + p.id + ' — ' + p.status, p.status === 'failed');
+    } else {
+      toast('خطأ: ' + (data.message || data.error || 'تعذّر إنشاء الدفعة'), true);
+    }
+    refreshAll();
+  } catch (e) {
+    toast('تعذّر الاتصال بالخادم', true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('refreshBtn').addEventListener('click', refreshAll);
+$('fGatewayFilter').addEventListener('change', loadAttempts);
+$('fStatusFilter').addEventListener('change', loadAttempts);
+$('fSearch').addEventListener('input', loadAttempts);
+$('tryPay').addEventListener('click', function () { tryPay(false); });
+$('tryPayCapture').addEventListener('click', function () { tryPay(true); });
+setInterval(function () { if ($('autoRefresh').checked) refreshAll(); }, 5000);
+refreshAll();
+</script>
+</body>
+</html>

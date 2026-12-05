@@ -1,0 +1,1 @@
+{"authors":[{"email":"baraaappssa@gmail.com","name":"Baraa (براعة)"}],"autoload":{"psr-4":{"Baraa\\MockPay\\":"src/"}},"description":"Baraa Mock Pay — محاكي مدفوعات عربية للاختبار (مدى، Apple Pay، Moyasar، HyperPay، Tap) — عميل PHP ومحاكي محلي بدون اعتماديات","license":"MIT","minimum-stability":"stable","name":"baraa/mock-pay","require":{"php":">=8.1"},"type":"library"}
